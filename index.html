@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Victor Gallo — Desenvolvimento Digital</title>
+<meta name="description" content="Sites, sistemas e agentes com IA — construídos com precisão, do briefing à entrega.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+
+/* ── Reset & Base ─────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:       #f9f8f6;
+  --bg2:      #ffffff;
+  --ink:      #0f0f0f;
+  --ink2:     #2a2a2a;
+  --muted:    #7a7a7a;
+  --rule:     #e5e3de;
+  --accent:   #4a3fff;
+  --font-d:   'Playfair Display', Georgia, serif;
+  --font-b:   'DM Sans', sans-serif;
+  --max:      1160px;
+  --pad:      clamp(24px, 6vw, 88px);
+}
+
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+
+/* ── Typography ───────────────────────────────── */
+.label {
+  font-family: var(--font-b);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1, h2 {
+  font-family: var(--font-d);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+h1 { font-size: clamp(2.8rem, 5.5vw, 5rem); }
+h2 { font-size: clamp(2rem, 3.5vw, 3.2rem); }
+
+em { font-style: italic; }
+
+p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+/* ── Scroll reveal ────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.in { opacity: 1; transform: none; }
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+.reveal-left.in { opacity: 1; transform: none; }
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(.97) translateY(16px);
+  transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+}
+.reveal-scale.in { opacity: 1; transform: none; }
+
+.reveal.d1, .reveal-left.d1, .reveal-scale.d1 { transition-delay: .07s; }
+.reveal.d2, .reveal-left.d2, .reveal-scale.d2 { transition-delay: .14s; }
+.reveal.d3, .reveal-left.d3, .reveal-scale.d3 { transition-delay: .21s; }
+.reveal.d4, .reveal-left.d4, .reveal-scale.d4 { transition-delay: .28s; }
+.reveal.d5, .reveal-left.d5, .reveal-scale.d5 { transition-delay: .35s; }
+.reveal.d6, .reveal-scale.d6 { transition-delay: .42s; }
+
+/* ── Nav ──────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad);
+  background: rgba(249,248,246,0);
+  transition: background .35s, border-color .35s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(249,248,246,.95);
+  backdrop-filter: blur(12px);
+  border-color: var(--rule);
+}
+
+.nav-mark {
+  width: 32px; height: 32px; border-radius: 5px;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-size: 13px; font-weight: 600;
+  color: #fff; letter-spacing: -.02em; flex-shrink: 0;
+}
+
+.nav-right { display: flex; align-items: center; gap: 2px; }
+
+.nav-right a {
+  font-size: 13.5px; font-weight: 400; color: var(--muted);
+  padding: 6px 13px; border-radius: 4px;
+  transition: color .2s, background .2s;
+}
+.nav-right a:hover { color: var(--ink); background: rgba(0,0,0,.04); }
+
+.nav-cta {
+  margin-left: 6px;
+  font-size: 13px !important; font-weight: 500 !important;
+  color: #fff !important; background: var(--ink) !important;
+  padding: 7px 16px !important; border-radius: 4px !important;
+  transition: opacity .2s !important;
+}
+.nav-cta:hover { opacity: .8; background: var(--ink) !important; }
+
+.burger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 6px; background: none; border: none;
+}
+.burger span { display: block; width: 20px; height: 1.5px; background: var(--ink); transition: .3s; }
+
+/* ── Mobile drawer ────────────────────────────── */
+.drawer {
+  display: none; position: fixed; inset: 0; z-index: 800;
+  background: var(--bg);
+  flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.drawer.open { display: flex; }
+.drawer a {
+  font-family: var(--font-d); font-size: 2.2rem; font-weight: 400;
+  color: var(--muted); padding: 10px 20px;
+  transition: color .2s;
+}
+.drawer a:hover { color: var(--ink); }
+
+/* ── Hero ─────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding-top: 60px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 60fr 40fr;
+  gap: 4rem;
+  align-items: center;
+  padding: 6rem 0;
+}
+
+.hero-label { margin-bottom: 1.5rem; }
+
+.hero-h1 { margin-bottom: 1.4rem; }
+
+.hero-sub {
+  font-size: 16px; line-height: 1.7; color: var(--muted);
+  max-width: 440px; margin-bottom: 2.5rem; font-weight: 300;
+}
+
+.hero-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+
+.btn-fill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #fff;
+  font-family: var(--font-b); font-size: 13.5px; font-weight: 500;
+  padding: 11px 22px; border-radius: 4px;
+  transition: opacity .2s;
+}
+.btn-fill:hover { opacity: .8; }
+
+.btn-text {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 400; color: var(--ink);
+  transition: gap .2s;
+}
+.btn-text:hover { gap: 10px; }
+
+/* Stats */
+.hero-stats {
+  display: flex; flex-direction: column; gap: 0;
+  border-left: 1px solid var(--rule);
+  padding-left: 3rem;
+}
+
+.stat { padding: 1.8rem 0; border-bottom: 1px solid var(--rule); }
+.stat:last-child { border-bottom: none; }
+
+.stat-num {
+  font-family: var(--font-d); font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 400; color: var(--ink); line-height: 1;
+  margin-bottom: .35rem;
+}
+.stat-label { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+
+/* ── Section base ─────────────────────────────── */
+.section { padding: 100px 0; border-bottom: 1px solid var(--rule); }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--rule);
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.section-head-left { display: flex; flex-direction: column; gap: .75rem; }
+
+/* ── Sites grid ───────────────────────────────── */
+.sites-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.site-card {
+  padding: 2.4rem 2rem 2.4rem 0;
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: .6rem;
+  transition: background .2s;
+}
+.site-card:nth-child(even) { padding-left: 2rem; padding-right: 0; border-right: none; }
+.site-card:hover { background: rgba(0,0,0,.015); }
+
+.site-cat { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+
+.site-name {
+  font-family: var(--font-d); font-size: 1.45rem; font-weight: 500;
+  color: var(--ink); line-height: 1.15;
+}
+
+.site-desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; font-weight: 300; flex: 1; }
+
+.site-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; color: var(--ink);
+  margin-top: .5rem;
+  transition: gap .2s, color .2s;
+}
+.site-link:hover { gap: 10px; color: var(--accent); }
+
+/* ── Sistemas grid ────────────────────────────── */
+.sistemas-sub { font-size: 14px; max-width: 520px; margin-top: .5rem; }
+
+.sistemas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.sistema-card {
+  background: var(--bg2);
+  padding: 2.4rem 2.2rem;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 1.5rem;
+  transition: background .2s;
+  cursor: pointer;
+}
+.sistema-card:hover { background: #fafafa; }
+
+.sistema-left { flex: 1; display: flex; flex-direction: column; gap: .6rem; }
+.sistema-cat { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.sistema-name {
+  font-family: var(--font-d); font-size: 1.3rem; font-weight: 500;
+  color: var(--ink); line-height: 1.2;
+}
+.sistema-desc { font-size: 13px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+.sistema-cta {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 500; color: var(--accent);
+  margin-top: .4rem; transition: gap .2s;
+}
+.sistema-cta:hover { gap: 9px; }
+
+/* Sistema illustration */
+.sistema-icon {
+  flex-shrink: 0; width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: var(--bg);
+  border: 1px solid var(--rule);
+}
+
+/* ── Processo ─────────────────────────────────── */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.step {
+  padding: 2.4rem 2rem;
+  border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: .8rem;
+}
+.step:last-child { border-right: none; }
+
+.step-num {
+  font-family: var(--font-d); font-size: 2.5rem; font-weight: 400;
+  color: var(--rule); line-height: 1;
+}
+.step-title {
+  font-family: var(--font-b); font-size: 1rem; font-weight: 500;
+  color: var(--ink);
+}
+.step-desc { font-size: 13px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+/* ── Contato ──────────────────────────────────── */
+#contato { border-bottom: none; }
+
+.contato-inner {
+  display: flex; flex-direction: column;
+  max-width: 700px;
+  gap: 1.5rem;
+}
+
+#contato h2 { font-size: clamp(2.4rem, 4.5vw, 4rem); }
+
+#contato p { font-size: 15px; max-width: 380px; }
+
+.contato-links {
+  display: flex; gap: 2.5rem; align-items: center;
+  flex-wrap: wrap; padding-top: .5rem;
+}
+
+.contato-link {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--rule);
+  transition: border-color .2s, gap .2s;
+}
+.contato-link:hover { border-color: var(--ink); gap: 13px; }
+
+.contato-meta {
+  font-size: 12px; color: var(--muted); padding-top: .5rem;
+  border-top: 1px solid var(--rule); display: inline-block;
+}
+
+/* ── Footer ───────────────────────────────────── */
+footer {
+  padding: 2rem var(--pad);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.footer-copy { font-size: 12.5px; color: var(--muted); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { font-size: 12.5px; color: var(--muted); transition: color .2s; }
+.footer-links a:hover { color: var(--ink); }
+
+/* ── Modal ────────────────────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15,15,15,.55);
+  backdrop-filter: blur(6px);
+  align-items: center; justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 2.5rem 2.8rem;
+  max-width: 560px; width: 100%;
+  position: relative;
+  animation: modalIn .25s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(16px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-close {
+  position: absolute; top: 1.2rem; right: 1.4rem;
+  background: none; border: none; cursor: pointer;
+  font-size: 1.3rem; color: var(--muted); line-height: 1;
+  transition: color .2s;
+}
+.modal-close:hover { color: var(--ink); }
+
+.modal-cat { margin-bottom: .6rem; }
+
+.modal-title {
+  font-family: var(--font-d); font-size: 1.8rem; font-weight: 500;
+  color: var(--ink); margin-bottom: 1.2rem; line-height: 1.15;
+}
+
+.modal-body { font-size: 14px; color: var(--muted); line-height: 1.75; font-weight: 300; }
+
+.modal-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 1.8rem; padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+.modal-tag {
+  font-size: 11px; color: var(--muted); font-weight: 400;
+  padding: 3px 10px;
+  border: 1px solid var(--rule); border-radius: 3px;
+}
+
+/* ── Responsive ───────────────────────────────── */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-stats { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 2rem; flex-direction: row; gap: 0; flex-wrap: wrap; }
+  .stat { border-bottom: none; padding: 1rem 2rem 1rem 0; }
+  .sistemas-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .step:nth-child(2) { border-right: none; }
+  .step:nth-child(3) { border-top: 1px solid var(--rule); }
+  .step:nth-child(4) { border-top: 1px solid var(--rule); border-right: none; }
+}
+
+@media (max-width: 640px) {
+  .nav-right a:not(.nav-cta) { display: none; }
+  .burger { display: flex; }
+  .sites-grid { grid-template-columns: 1fr; }
+  .site-card { padding: 2rem 0; border-right: none; }
+  .site-card:nth-child(even) { padding-left: 0; }
+  .section-head { flex-direction: column; align-items: flex-start; }
+  .steps { grid-template-columns: 1fr; }
+  .step { border-right: none; border-top: 1px solid var(--rule); }
+  .step:first-child { border-top: none; }
+  .hero-actions { flex-direction: column; align-items: flex-start; }
+  footer { flex-direction: column; align-items: flex-start; }
+  .sistema-card { flex-direction: column; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── Mobile drawer ─────────────────────────── -->
+<div class="drawer" id="drawer">
+  <a href="#sites"    onclick="closeDrawer()">Sites</a>
+  <a href="#sistemas" onclick="closeDrawer()">Sistemas</a>
+  <a href="#processo" onclick="closeDrawer()">Processo</a>
+  <a href="#contato"  onclick="closeDrawer()">Contato</a>
+  <a href="https://wa.me/5537991410188" target="_blank" onclick="closeDrawer()" style="color:var(--accent)">Conversar →</a>
+</div>
+
+<!-- ── Nav ───────────────────────────────────── -->
+<nav id="nav">
+  <a href="#hero" class="nav-mark" aria-label="Início">VG</a>
+  <div class="nav-right">
+    <a href="#sites">Sites</a>
+    <a href="#sistemas">Sistemas</a>
+    <a href="#processo">Processo</a>
+    <a href="#contato">Contato</a>
+    <a href="https://wa.me/5537991410188" target="_blank" class="nav-cta">Conversar</a>
+    <button class="burger" id="burger" aria-label="Menu" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── Hero ──────────────────────────────────── -->
+<section id="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+
+      <div class="hero-left">
+        <p class="label hero-label reveal">Desenvolvimento Digital</p>
+        <h1 class="hero-h1 reveal d1">
+          Produtos digitais<br>que <em>entregam</em><br>resultado.
+        </h1>
+        <p class="hero-sub reveal d2">
+          Sites, sistemas e agentes com IA — construídos com precisão, do briefing à entrega.
+        </p>
+        <div class="hero-actions reveal d3">
+          <a href="#sites" class="btn-fill">
+            Ver trabalhos
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 6.5h11M6.5 1l5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="https://wa.me/5537991410188" target="_blank" class="btn-text">
+            Fale comigo
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 6.5h11M6.5 1l5.5 5.5-5.5 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-stats reveal d2" id="stats-block">
+        <div class="stat">
+          <div class="stat-num">
+            <span class="count-up" data-target="20" data-suffix="+">0</span><span style="font-size:.65em;color:var(--muted)" aria-hidden="true"></span>
+          </div>
+          <div class="stat-label">projetos entregues</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">
+            <span class="count-up" data-target="3" data-suffix="">0</span>
+          </div>
+          <div class="stat-label">anos de experiência</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">
+            <span class="count-up" data-target="100" data-suffix="%">0</span><span style="font-size:.65em;color:var(--muted)" aria-hidden="true"></span>
+          </div>
+          <div class="stat-label">foco no resultado</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Sites ─────────────────────────────────── -->
+<section class="section" id="sites">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="section-head-left reveal-left">
+        <p class="label">Sites & Landing Pages</p>
+        <h2>Trabalhos <em>selecionados</em></h2>
+      </div>
+    </div>
+
+    <div class="sites-grid">
+
+      <div class="site-card reveal-scale">
+        <span class="site-cat">Agência de Marketing</span>
+        <div class="site-name">Viltrum</div>
+        <p class="site-desc">Site institucional para agência de marketing digital com identidade visual marcante e forte presença online.</p>
+        <a href="https://viltrum-xi.vercel.app/" target="_blank" rel="noopener" class="site-link">
+          Ver site
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="site-card reveal-scale d1">
+        <span class="site-cat">Clínica Odontológica</span>
+        <div class="site-name">Instituto VJ</div>
+        <p class="site-desc">Site institucional para clínica odontológica em Oliveira, MG — design premium, SEO e foco em conversão.</p>
+        <a href="https://clinica-2-tau.vercel.app" target="_blank" rel="noopener" class="site-link">
+          Ver site
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="site-card reveal-scale d2">
+        <span class="site-cat">App / PWA</span>
+        <div class="site-name">AntiBet</div>
+        <p class="site-desc">Plataforma para superar vício em apostas — fases progressivas, diário emocional, conquistas e ferramentas de apoio.</p>
+        <a href="https://antibet-fhfw.vercel.app/" target="_blank" rel="noopener" class="site-link">
+          Ver projeto
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="site-card reveal-scale d3">
+        <span class="site-cat">Restaurante / Marca</span>
+        <div class="site-name">Japamix</div>
+        <p class="site-desc">Site e identidade digital para restaurante de culinária japonesa e fusion — menu, ambiente e reservas.</p>
+        <a href="https://japamiix.com.br/" target="_blank" rel="noopener" class="site-link">
+          Ver site
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="site-card reveal-scale d4" style="border-bottom:1px solid var(--rule)">
+        <span class="site-cat">Advocacia</span>
+        <div class="site-name">Adv. Osvaldo</div>
+        <p class="site-desc">Site profissional para escritório de advocacia — autoridade, clareza e identidade sólida para captação de clientes.</p>
+        <a href="https://advosvaldo.vercel.app/" target="_blank" rel="noopener" class="site-link">
+          Ver site
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Sistemas ───────────────────────────────── -->
+<section class="section" id="sistemas">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="section-head-left reveal-left">
+        <p class="label">Sistemas & Automações</p>
+        <h2>Soluções que <em>funcionam</em><br>nos bastidores.</h2>
+        <p class="sistemas-sub">Por questão de confidencialidade, os sistemas abaixo não são de acesso público. Conheça as soluções que desenvolvemos.</p>
+      </div>
+    </div>
+
+    <div class="sistemas-grid">
+
+      <div class="sistema-card reveal-scale" onclick="openModal('olivia')">
+        <div class="sistema-left">
+          <span class="sistema-cat">Agente WhatsApp · IA</span>
+          <div class="sistema-name">Olivia · Comunynk</div>
+          <p class="sistema-desc">Agente de atendimento e marketing automatizado via WhatsApp com inteligência artificial. Qualifica leads, responde clientes e envia promoções.</p>
+          <span class="sistema-cta">Saiba mais <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="sistema-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+
+      <div class="sistema-card reveal-scale d1" onclick="openModal('cashflow')">
+        <div class="sistema-left">
+          <span class="sistema-cat">Gestão Financeira · SaaS</span>
+          <div class="sistema-name">CashFlow</div>
+          <p class="sistema-desc">Sistema web completo de gestão financeira com React e backend robusto. Controle de fluxo de caixa, relatórios e deploy em produção.</p>
+          <span class="sistema-cta">Saiba mais <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="sistema-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+      </div>
+
+      <div class="sistema-card reveal-scale d2" onclick="openModal('marketing')">
+        <div class="sistema-left">
+          <span class="sistema-cat">Dashboard · Operacional</span>
+          <div class="sistema-name">Marketing OS</div>
+          <p class="sistema-desc">Painel operacional de marketing com importação de planilhas, análise de campanhas e métricas em tempo real para tomada de decisão.</p>
+          <span class="sistema-cta">Saiba mais <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="sistema-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+      </div>
+
+      <div class="sistema-card reveal-scale d3" onclick="openModal('agente')">
+        <div class="sistema-left">
+          <span class="sistema-cat">Automação · Conteúdo · IA</span>
+          <div class="sistema-name">Agente de Ideias</div>
+          <p class="sistema-desc">Agente autônomo que gera um digest diário de ideias usando IA, publica automaticamente no Ghost e envia por e-mail toda manhã.</p>
+          <span class="sistema-cta">Saiba mais <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="sistema-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Processo ───────────────────────────────── -->
+<section class="section" id="processo">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="section-head-left reveal-left">
+        <p class="label">Como trabalho</p>
+        <h2>Simples, <em>transparente</em><br>e direto.</h2>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Briefing</div>
+        <p class="step-desc">Entendo o negócio, público e objetivo. Sem suposições — clareza antes de qualquer linha de código.</p>
+      </div>
+      <div class="step reveal d1">
+        <div class="step-num">02</div>
+        <div class="step-title">Estratégia</div>
+        <p class="step-desc">Defino arquitetura, tecnologias e prazo. Alinhamos expectativas antes de começar.</p>
+      </div>
+      <div class="step reveal d2">
+        <div class="step-num">03</div>
+        <div class="step-title">Construção</div>
+        <p class="step-desc">Desenvolvimento com atualizações frequentes para você acompanhar o progresso em tempo real.</p>
+      </div>
+      <div class="step reveal d3">
+        <div class="step-num">04</div>
+        <div class="step-title">Entrega</div>
+        <p class="step-desc">Deploy, documentação e suporte pós-lançamento. O produto no ar e funcionando como planejado.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Contato ────────────────────────────────── -->
+<section class="section" id="contato">
+  <div class="wrap">
+    <div class="contato-inner">
+      <p class="label reveal">Contato</p>
+      <h2 class="reveal d1">Tem um projeto<br><em>em mente?</em></h2>
+      <p class="reveal d2">Me conta o que você precisa. Respondo rápido.</p>
+      <div class="contato-links reveal d3">
+        <a href="https://wa.me/5537991410188" target="_blank" class="contato-link">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="mailto:victor.gallo@loreleibd.com" class="contato-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          victor.gallo@loreleibd.com
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1 5.5h9M5.5 1l4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <span class="contato-meta reveal d4">Atendo presencial e remotamente · Minas Gerais, Brasil</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────── -->
+<footer>
+  <span class="footer-copy">© 2026 Victor Gallo</span>
+  <div class="footer-links">
+    <a href="#sites">Sites</a>
+    <a href="#sistemas">Sistemas</a>
+    <a href="#processo">Processo</a>
+    <a href="https://wa.me/5537991410188" target="_blank">WhatsApp</a>
+  </div>
+</footer>
+
+<!-- ── Modals ─────────────────────────────────── -->
+<div class="modal-overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <p class="label modal-cat" id="modal-cat"></p>
+    <div class="modal-title" id="modal-title"></div>
+    <p class="modal-body" id="modal-body"></p>
+    <div class="modal-tags" id="modal-tags"></div>
+  </div>
+</div>
+
+<script>
+// ── Nav scroll ──────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// ── Drawer ──────────────────────────────────────
+function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+function closeDrawer()  { document.getElementById('drawer').classList.remove('open'); }
+
+// ── Scroll reveal ───────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .reveal-left, .reveal-scale').forEach(el => obs.observe(el));
+
+// Immediate hero reveal
+requestAnimationFrame(() => {
+  document.querySelectorAll('#hero .reveal, #hero .reveal-left, #hero .reveal-scale').forEach((el, i) => {
+    setTimeout(() => el.classList.add('in'), i * 110);
+  });
+});
+
+// ── Count-up animation ──────────────────────────
+function animateCount(el) {
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1400;
+  const startTime = performance.now();
+
+  function easeOutExpo(t) {
+    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  }
+
+  function tick(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const value = Math.round(easeOutExpo(progress) * target);
+    el.textContent = value + suffix;
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.count-up').forEach(animateCount);
+      statsObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+const statsBlock = document.getElementById('stats-block');
+if (statsBlock) statsObs.observe(statsBlock);
+
+// ── Modal data ──────────────────────────────────
+const modals = {
+  olivia: {
+    cat: 'Agente WhatsApp · IA',
+    title: 'Olivia · Comunynk',
+    body: 'A Olivia é um agente de atendimento e marketing inteiramente automatizado, operando via WhatsApp. Integrada com a Z-API para comunicação e com o modelo Claude da Anthropic para processamento de linguagem natural, ela é capaz de responder dúvidas frequentes, qualificar leads com base em perguntas pré-definidas, enviar promoções segmentadas e escalar o atendimento sem intervenção humana.\n\nO sistema inclui painel de configuração para o operador, histórico de conversas e treinamento por contexto — permitindo que o agente aprenda o tom e os produtos do negócio.\n\nIdeal para negócios que precisam de presença constante no WhatsApp sem aumentar a equipe.',
+    tags: ['Node.js', 'Z-API', 'Claude AI', 'WhatsApp', 'Automação', 'NLP']
+  },
+  cashflow: {
+    cat: 'Gestão Financeira · SaaS',
+    title: 'CashFlow',
+    body: 'Sistema web completo para controle financeiro empresarial, desenvolvido em React no frontend e com API em Node.js no backend. Permite o registro e categorização de entradas e saídas, geração de relatórios por período, visualização de fluxo de caixa em gráficos e exportação de dados.\n\nA aplicação tem deploy em produção via Railway, banco de dados em MongoDB e autenticação por usuário — cada cliente acessa apenas seus próprios dados com total segurança.\n\nOs dados exibidos são confidenciais e não são compartilhados publicamente.',
+    tags: ['React', 'Node.js', 'MongoDB', 'Railway', 'REST API', 'Dashboard']
+  },
+  marketing: {
+    cat: 'Dashboard · Operacional',
+    title: 'Marketing OS',
+    body: 'Painel operacional interno para equipes de marketing que trabalham com múltiplas campanhas e canais. O sistema permite importar relatórios em planilha (Excel/CSV), normalizar os dados automaticamente e exibir métricas consolidadas: CPC, CPM, CTR, conversões e ROI — tudo em uma interface limpa e rápida.\n\nDesenvolvido para substituir o processo manual de análise em planilhas, reduzindo o tempo de geração de relatórios de horas para minutos. Ferramenta interna utilizada para tomada de decisão estratégica em campanhas de mídia paga.',
+    tags: ['Vanilla JS', 'XLSX.js', 'Dashboard', 'Análise de dados', 'Campanhas']
+  },
+  agente: {
+    cat: 'Automação · Conteúdo · IA',
+    title: 'Agente de Ideias',
+    body: 'Sistema de automação de conteúdo que opera de forma completamente autônoma. Todos os dias pela manhã, o agente consulta a API da Anthropic (Claude) para gerar um digest de ideias com base em padrões e raciocínio atemporal — sem depender de notícias ou trending topics.\n\nApós gerar o conteúdo, ele publica automaticamente no Ghost CMS via Admin API e dispara um e-mail para os assinantes através do Gmail. Todo o fluxo roda em Python no Railway, sem qualquer intervenção manual.\n\nO projeto demonstra o potencial de agentes autônomos para produção consistente de conteúdo de valor.',
+    tags: ['Python', 'Claude AI', 'Ghost CMS', 'Gmail API', 'Railway', 'Automação']
+  }
+};
+
+function openModal(key) {
+  const d = modals[key];
+  document.getElementById('modal-cat').textContent   = d.cat;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-body').innerHTML    = d.body.replace(/\n\n/g, '</p><p class="modal-body" style="margin-top:.9rem">');
+  document.getElementById('modal-tags').innerHTML    = d.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
